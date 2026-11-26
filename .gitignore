@@ -1,0 +1,31 @@
+# Unity generated
+Library/
+Temp/
+Builds/
+Build/
+Logs/
+UserSettings/
+.dist/
+
+# IDE
+.idea/
+.vscode/
+.vs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+obj/
+bin/
+*.dll
+*.pdb
+*.exe
+
+# Visual Studio & Rider
+*.sln.iml
+*.csproj
+*.unityproj
+*.user
+
