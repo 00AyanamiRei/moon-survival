@@ -29,3 +29,18 @@ bin/
 *.unityproj
 *.user
 
+# Visual Studio
+*.sln
+*.slnx
+
+# Asset Store packages
+Assets/FlexUnit/
+Assets/FlexUnit.meta
+Assets/Lunar Landscape 3D/
+Assets/Lunar Landscape 3D.meta
+Assets/StarfieldSpace/
+Assets/StarfieldSpace.meta
+Assets/Stocklancer/
+Assets/Stocklancer.meta
+Assets/Stylized_Astronaut/
+Assets/Stylized_Astronaut.meta

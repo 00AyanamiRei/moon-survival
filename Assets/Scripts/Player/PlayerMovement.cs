@@ -63,17 +63,23 @@ public class PlayerMovement : MonoBehaviour
         playerInput = GetComponent<PlayerInput>();
         if (playerInput == null)
         {
-            Debug.LogError("[PlayerMovement] ERROR: PlayerInput component NOT FOUND!");
+            Debug.LogWarning("[PlayerMovement] PlayerInput component not found; using direct keyboard input.");
             return;
         }
 
-        moveAction = playerInput.actions["Move"];
-        jumpAction = playerInput.actions["Jump"];
-        sprintAction = playerInput.actions["Sprint"];
+        if (playerInput.actions == null)
+        {
+            Debug.LogError("[PlayerMovement] PlayerInput has no Input Actions asset; using direct keyboard input.");
+            return;
+        }
+
+        moveAction = playerInput.actions.FindAction("Move", false);
+        jumpAction = playerInput.actions.FindAction("Jump", false);
+        sprintAction = playerInput.actions.FindAction("Sprint", false);
 
         if (moveAction == null || jumpAction == null || sprintAction == null)
         {
-            Debug.LogError("[PlayerMovement] ERROR: Input actions not found!");
+            Debug.LogWarning("[PlayerMovement] One or more input actions are missing; missing actions will use direct keyboard input.");
         }
         else
         {
@@ -103,9 +109,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (playerInput == null)
-            return;
-
         // Don't process input if game is not active
         if (GameManager.Instance != null && !GameManager.Instance.IsGameActive)
             return;
@@ -215,20 +218,32 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleInput()
     {
-        // Read movement input
+        Keyboard keyboard = Keyboard.current;
+
         if (moveAction != null)
         {
             moveInput = moveAction.ReadValue<Vector2>();
         }
-
-        // Handle sprint
-        if (sprintAction != null)
+        else if (keyboard != null)
         {
-            isSprinting = sprintAction.IsPressed() && isGrounded && moveInput.magnitude > 0.1f && currentStamina > minStaminaToDrain;
+            float horizontal = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
+            float vertical = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
+            moveInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
+        }
+        else
+        {
+            moveInput = Vector2.zero;
         }
 
-        // Handle jump
-        if (jumpAction != null && jumpAction.WasPressedThisFrame())
+        bool sprintPressed = sprintAction != null
+            ? sprintAction.IsPressed()
+            : keyboard != null && keyboard.leftShiftKey.isPressed;
+        isSprinting = sprintPressed && isGrounded && moveInput.magnitude > 0.1f && currentStamina > minStaminaToDrain;
+
+        bool jumpPressed = jumpAction != null
+            ? jumpAction.WasPressedThisFrame()
+            : keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
+        if (jumpPressed)
         {
             Debug.Log($"[PlayerMovement] Space pressed! IsGrounded: {isGrounded}, CD: {jumpCooldownTimer}");
             if (isGrounded && jumpCooldownTimer <= 0)

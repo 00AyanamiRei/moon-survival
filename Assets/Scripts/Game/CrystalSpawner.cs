@@ -22,6 +22,12 @@ public class CrystalSpawner : MonoBehaviour
 
     private void SpawnCrystals()
     {
+        if (crystalPrefab == null)
+        {
+            Debug.LogError("[CrystalSpawner] Crystal prefab is not assigned; cannot spawn crystals.");
+            return;
+        }
+
         // Reading the number of crystals from DifficultySettings
         int count = minCrystals;
         DifficultySettings diffSettings = FindObjectOfType<DifficultySettings>();
@@ -43,10 +49,16 @@ public class CrystalSpawner : MonoBehaviour
         if (GameManager.Instance != null)
             GameManager.Instance.SetTotalCrystals(count);
 
+        bool prefabHasMesh = HasMesh(crystalPrefab);
+        if (!prefabHasMesh)
+            Debug.LogWarning("[CrystalSpawner] Crystal prefab mesh is missing. Creating visible fallback crystals.");
+
         for (int i = 0; i < count; i++)
         {
             Vector3 randomPos = GetSpawnPosition();
             GameObject crystal = Instantiate(crystalPrefab, randomPos, Quaternion.identity, transform);
+            if (!prefabHasMesh)
+                AddFallbackVisual(crystal);
 
             // Apply the ruby material to all renderers
             Renderer[] renderers = crystal.GetComponentsInChildren<Renderer>();
@@ -74,6 +86,30 @@ public class CrystalSpawner : MonoBehaviour
                 Destroy(cam.gameObject);
             }
         }
+    }
+
+    private bool HasMesh(GameObject gameObject)
+    {
+        MeshFilter[] meshFilters = gameObject.GetComponentsInChildren<MeshFilter>(true);
+        foreach (MeshFilter meshFilter in meshFilters)
+        {
+            if (meshFilter.sharedMesh != null)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void AddFallbackVisual(GameObject crystal)
+    {
+        GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        fallback.name = "CrystalVisualFallback";
+        fallback.transform.SetParent(crystal.transform, false);
+        fallback.transform.localScale = new Vector3(0.55f, 0.85f, 0.55f);
+
+        Collider fallbackCollider = fallback.GetComponent<Collider>();
+        if (fallbackCollider != null)
+            Destroy(fallbackCollider);
     }
 
     private Vector3 GetSpawnPosition()
