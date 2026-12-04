@@ -2,6 +2,10 @@
 
 A sci-fi survival game prototype built with Unity. Explore the lunar environment, collect all required energy crystals, avoid hostile aliens, and reach the portal before time runs out.
 
+# Energy Collector (Moon Survival)
+
+**[Play in Browser on itch.io](https://00ayanamirei.itch.io/energy-collector)**
+
 ## Gameplay
 
 - Collect the required number of crystals to activate the exit portal.
